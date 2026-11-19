@@ -136,6 +136,11 @@ button.chapter-link:is(:focus-visible, :active),
   opacity: 0.7;
 }
 
+.nav-mark svg {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
 .chapter {
   --hero-extra: 0px;
   --hero-extra: calc(max(0px, calc(100lvh - 100svh)) + var(--bar-ext, 0px));
