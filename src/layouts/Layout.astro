@@ -20,15 +20,37 @@ const socialImageURL = new URL("/social-preview.png", canonicalURL);
     <meta name="theme-color" content={themeColor} />
     <script is:inline>
       (function () {
-        var root = document.documentElement;
-        var theme = "light";
+        const root = document.documentElement;
+        const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
+        const meta = document.querySelector('meta[name="theme-color"]');
+        const lightColor = meta?.content;
+        const darkColor = lightColor === "#fcfcfa" ? "#1f1f1e" : lightColor;
+        let preference;
+
         try {
-          var stored = localStorage.getItem("theme");
-          if (stored === "dark") theme = "dark";
+          const stored = localStorage.getItem("theme");
+          if (stored === "light" || stored === "dark") preference = stored;
         } catch (e) {}
-        root.dataset.theme = theme;
-        var meta = document.querySelector('meta[name="theme-color"]');
-        if (theme === "dark" && meta && meta.content === "#fcfcfa") meta.content = "#1f1f1e";
+
+        const syncTheme = () => {
+          const theme = preference ?? (systemTheme.matches ? "dark" : "light");
+          if (root.dataset.theme === theme) return;
+
+          root.dataset.theme = theme;
+          const color = theme === "dark" ? darkColor : lightColor;
+          if (meta && color) meta.content = color;
+          window.dispatchEvent(new Event("themechange"));
+        };
+
+        syncTheme();
+        systemTheme.addEventListener("change", syncTheme);
+        window.addEventListener("themetoggle", () => {
+          preference = root.dataset.theme === "dark" ? "light" : "dark";
+          try {
+            localStorage.setItem("theme", preference);
+          } catch (e) {}
+          syncTheme();
+        });
       })();
     </script>
     <title>{title}</title>

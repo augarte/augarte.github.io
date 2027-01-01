@@ -17,14 +17,9 @@
 
     syncLabel();
     toggle.hidden = false;
+    window.addEventListener("themechange", syncLabel);
     toggle.addEventListener("click", () => {
-      const next = root.dataset.theme === "dark" ? "light" : "dark";
-      root.dataset.theme = next;
-      try {
-        localStorage.setItem("theme", next);
-      } catch {}
-      syncLabel();
-      window.dispatchEvent(new Event("themechange"));
+      window.dispatchEvent(new Event("themetoggle"));
     });
   }
 </script>
